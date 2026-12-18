@@ -36,7 +36,7 @@ from collections import Counter
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 try:
     import pymupdf  # PyMuPDF >= 1.24
@@ -782,12 +782,14 @@ def gui() -> None:
     top = ttk.Frame(root, padding=8); top.pack(fill="x")
     folder_var = tk.StringVar()
     ttk.Label(top, text="Folder:").pack(side="left")
-    ttk.Entry(top, textvariable=folder_var, width=70).pack(side="left", padx=4, fill="x", expand=True)
+    ent = ttk.Entry(top, textvariable=folder_var, width=70); ent.pack(side="left", padx=4, fill="x", expand=True)
+    ent.bind("<Return>", lambda _e: preview())
 
     def browse():
         d = filedialog.askdirectory()
         if d:
             folder_var.set(os.path.normpath(d))
+            preview()  # read the PDFs straight away
     ttk.Button(top, text="Browse…", command=browse).pack(side="left")
 
     opts = ttk.Frame(root, padding=(8, 0)); opts.pack(fill="x")
@@ -798,7 +800,7 @@ def gui() -> None:
     ttk.Checkbutton(opts, text="Redo already-renamed files", variable=redo_var).pack(side="left", padx=10)
 
     bottom = ttk.Frame(root, padding=8); bottom.pack(side="bottom", fill="x")
-    status = tk.StringVar(value="Choose a folder, then press Preview.")
+    status = tk.StringVar(value="Choose a folder with Browse… and its PDFs are read automatically.")
     pbar = ttk.Progressbar(bottom, length=200)
 
     cols = ("use", "old", "new", "year", "author", "source")
@@ -824,6 +826,9 @@ def gui() -> None:
         f = folder_var.get().strip()
         if not os.path.isdir(f):
             messagebox.showwarning("Folder", "Please choose an existing folder."); return
+        if btn_prev.instate(["disabled"]):
+            return  # already reading
+        state["plans"] = []; refresh()
         state["folder"] = f
         pbar.pack(side="right"); btn_prev.state(["disabled"])
 
@@ -899,7 +904,7 @@ def gui() -> None:
             save_csv(state["plans"], p)
 
     tree.bind("<Double-1>", edit); tree.bind("<space>", toggle)
-    btn_prev = ttk.Button(bottom, text="1. Preview", command=preview); btn_prev.pack(side="left")
+    btn_prev = ttk.Button(bottom, text="1. Preview again", command=preview); btn_prev.pack(side="left")
     ttk.Button(bottom, text="Tick/untick selected (Space)", command=toggle).pack(side="left", padx=4)
     ttk.Button(bottom, text="2. Rename", command=apply).pack(side="left", padx=4)
     ttk.Button(bottom, text="Undo last run", command=do_undo).pack(side="left", padx=4)
