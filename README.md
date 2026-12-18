@@ -1,4 +1,4 @@
-# PDF Smart Renamer
+# Academic PDF Renamer
 
 Rename a folder of research PDFs from names like `document (3).pdf` or `1-s2.0-S0167701214001882-main.pdf`
 into readable names built from the paper itself:
@@ -26,7 +26,7 @@ Nothing is changed until you approve, and every run can be undone.
 ## Install
 
 ### Option A: Windows app (no Python needed)
-Download `PDF-Smart-Renamer.exe` from the **Releases** page (built automatically by GitHub Actions) and double-click it.
+Download `Academic-PDF-Renamer.exe` from the **Releases** page (built automatically by GitHub Actions) and double-click it.
 
 ### Option B: with Python 3.9+
 ```bash
@@ -82,7 +82,7 @@ Product sheets, scanned images without text, and books are the hardest cases. Th
 
 ```bash
 pip install pyinstaller pymupdf
-pyinstaller --onefile --windowed --name PDF-Smart-Renamer pdf_renamer.py
+pyinstaller --onefile --windowed --name Academic-PDF-Renamer pdf_renamer.py
 ```
 
 Every push to `main` (or a tag such as `v1.0.0`) runs `.github/workflows/build-windows.yml`: it runs the tests, builds the exe and attaches it to the release for the version in `pdf_renamer.py`.
