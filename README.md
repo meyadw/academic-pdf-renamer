@@ -38,7 +38,7 @@ On Windows you can also double-click **`Start PDF Renamer.bat`**.
 ## How to use (window)
 
 1. **Browse…** and choose the folder. Tick *Include subfolders* if you want.
-2. Press **1. Preview**. Check the table:
+2. The PDFs are read automatically (press **1. Preview again** after changing options). Check the table:
    - double-click a new name to edit it,
    - select rows and press **Space** to skip them.
 3. Press **2. Rename**.
