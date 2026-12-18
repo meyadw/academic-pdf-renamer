@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-PDF Smart Renamer
-=================
+Academic PDF Renamer
+====================
 Reads each PDF in a folder (title, authors, year) and renames it to
 
     "FirstAuthor Year - Title.pdf"
@@ -36,7 +36,7 @@ from collections import Counter
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
 
-__version__ = "1.0.1"
+__version__ = "1.1.0"
 
 try:
     import pymupdf  # PyMuPDF >= 1.24
@@ -464,7 +464,7 @@ def year_from_text(text: str) -> str:
 def crossref_lookup(doi: str, timeout: float = 8.0) -> dict:
     """Ask Crossref for the official title / authors / year of a DOI (needs internet)."""
     url = "https://api.crossref.org/works/" + urllib.parse.quote(doi)
-    req = urllib.request.Request(url, headers={"User-Agent": f"pdf-smart-renamer/{__version__} (mailto:none)"})
+    req = urllib.request.Request(url, headers={"User-Agent": f"academic-pdf-renamer/{__version__} (mailto:none)"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         msg = json.load(r)["message"]
     title = clean_spaces((msg.get("title") or [""])[0])
@@ -775,7 +775,7 @@ def gui() -> None:
     from tkinter import ttk, filedialog, messagebox
 
     root = tk.Tk()
-    root.title(f"PDF Smart Renamer {__version__}")
+    root.title(f"Academic PDF Renamer {__version__}")
     root.geometry("1150x640")
     state = {"plans": [], "folder": "", "last_log": ""}
 
