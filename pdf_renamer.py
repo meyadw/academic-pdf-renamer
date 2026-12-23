@@ -43,7 +43,7 @@ import zipfile
 from collections import Counter
 from dataclasses import dataclass, field
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"
 
 try:
     import pymupdf  # PyMuPDF >= 1.24
