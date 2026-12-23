@@ -324,7 +324,12 @@ def gui() -> None:
     tree.tag_configure("error", foreground="#c00")
 
     def row_values(p: R.Plan):
-        use = "✔" if p.status in ("rename", "duplicate") else ""
+              if p.status in ("rename", "duplicate"):
+            use = "☑"
+        elif p.status == "skip" and p.reason == "unticked":
+            use = "☐"
+        else:
+            use = ""
         if p.status == "duplicate":
             new = f"{R.DUP_FOLDER} \\ {p.new_name}"
         elif p.status == "rename":
@@ -396,16 +401,26 @@ def gui() -> None:
                 root.after(0, lambda e=e: messagebox.showerror("Error", str(e)))
             finally:
                 def done():
-                    state["busy"] = False
-                    pbar.pack_forget(); btn_prev.state(["!disabled"]); btn_ren.state(["!disabled"])
-                root.after(0, done)
-        threading.Thread(target=work, daemon=True).start()
-
-    def toggle(_e=None):
-        for iid in tree.selection():
+                       def toggle_rows(iids):
+        for iid in iids:
             p = state["plans"][int(iid)]
             if p.status in ("rename", "duplicate"):
                 p._was = (p.status, p.reason)  # type: ignore[attr-defined]
+                p.status, p.reason = "skip", "unticked"
+            elif p.status == "skip" and p.reason == "unticked":
+                p.status, p.reason = getattr(p, "_was", ("rename", ""))
+        refresh()
+
+    def toggle(_e=None):
+        toggle_rows(tree.selection())
+        return "break"
+
+    def on_click(event):
+        if tree.identify_region(event.x, event.y) != "cell" or tree.identify_column(event.x) != "#1":
+            return None
+        tree.focus_set()
+        toggle_rows([tree.identify_row(event.y)])
+        return "break"
                 p.status, p.reason = "skip", "unticked"
             elif p.status == "skip" and p.reason == "unticked":
                 p.status, p.reason = getattr(p, "_was", ("rename", ""))
@@ -473,7 +488,9 @@ def gui() -> None:
         if not iid:
             return
         col = tree.identify_column(event.x)
-        if col == "#5":
+              if col == "#1":
+            return on_click(event)
+        elif col == "#5":
             edit_type(iid)
         elif col in ("#3",):
             open_row(iid)
@@ -662,6 +679,7 @@ def gui() -> None:
     ttk.Button(bottom, text="Save Excel catalogue", command=export_xlsx).pack(side="left", padx=4)
     ttk.Label(bottom, textvariable=status).pack(side="left", padx=12)
 
+    tree.bind("<Button-1>", on_click)
     tree.bind("<Double-1>", on_double)
     tree.bind("<space>", toggle)
     tree.bind("<Return>", lambda _e: tree.selection() and edit_name(tree.selection()[0]))
