@@ -324,7 +324,7 @@ def gui() -> None:
     tree.tag_configure("error", foreground="#c00")
 
     def row_values(p: R.Plan):
-              if p.status in ("rename", "duplicate"):
+        if p.status in ("rename", "duplicate"):
             use = "☑"
         elif p.status == "skip" and p.reason == "unticked":
             use = "☐"
@@ -401,7 +401,12 @@ def gui() -> None:
                 root.after(0, lambda e=e: messagebox.showerror("Error", str(e)))
             finally:
                 def done():
-                       def toggle_rows(iids):
+                    state["busy"] = False
+                    pbar.pack_forget(); btn_prev.state(["!disabled"]); btn_ren.state(["!disabled"])
+                root.after(0, done)
+        threading.Thread(target=work, daemon=True).start()
+
+    def toggle_rows(iids):
         for iid in iids:
             p = state["plans"][int(iid)]
             if p.status in ("rename", "duplicate"):
@@ -420,11 +425,6 @@ def gui() -> None:
             return None
         tree.focus_set()
         toggle_rows([tree.identify_row(event.y)])
-        return "break"
-                p.status, p.reason = "skip", "unticked"
-            elif p.status == "skip" and p.reason == "unticked":
-                p.status, p.reason = getattr(p, "_was", ("rename", ""))
-        refresh()
         return "break"
 
     def edit_name(iid):
@@ -488,7 +488,7 @@ def gui() -> None:
         if not iid:
             return
         col = tree.identify_column(event.x)
-              if col == "#1":
+        if col == "#1":
             return on_click(event)
         elif col == "#5":
             edit_type(iid)
